@@ -1,7 +1,7 @@
 {
   "name": "measure-convert",
-  "version": "1.0.2",
-  "description": "TypeScript Measurements Library: A robust TypeScript-based tool for managing units of measurement. It offers abstract classes for dimensional and dimensionless units, supporting conversions and comprehensive formatting. Ideal for implementing common physical quantities like mass, length, duration, and speed in JavaScript/Typescript projects.",
+  "version": "1.0.4",
+  "description": "JS/TS package for managing units of measurement. Convert, add, subtract, multiply, divide, and compare units of measurement.",
   "main": "build/index.js",
   "types": "build/index.d.ts",
   "scripts": {
