@@ -9,7 +9,7 @@
     "strict": true,                      // Enable all strict type-checking options
     "skipLibCheck": true,                // Skip type checking of declaration files
     "declaration": true,                 // Generate '.d.ts' files
-    "declarationMap": true,              // Generate source maps for declarations
+    "declarationMap": false,              // Generate source maps for declarations
     "sourceMap": false,                   // Generate source maps for JavaScript files
     "moduleResolution": "node",          // Resolve modules like Node.js
     "resolveJsonModule": true            // Include modules imported with '.json' extension
