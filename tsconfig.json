@@ -1,0 +1,19 @@
+{
+  "compilerOptions": {
+    "target": "es2016",                  // Compile to ECMAScript 2016
+    "module": "CommonJS",                // Use CommonJS module system
+    "outDir": "./build",                 // Output directory for compiled files
+    "rootDir": "./src",                  // Root directory of source files
+    "esModuleInterop": true,             // Enables interoperability between CommonJS and ES Modules
+    "forceConsistentCasingInFileNames": true, // Ensures consistent casing in file names
+    "strict": true,                      // Enable all strict type-checking options
+    "skipLibCheck": true,                // Skip type checking of declaration files
+    "declaration": true,                 // Generate '.d.ts' files
+    "declarationMap": true,              // Generate source maps for declarations
+    "sourceMap": true,                   // Generate source maps for JavaScript files
+    "moduleResolution": "node",          // Resolve modules like Node.js
+    "resolveJsonModule": true            // Include modules imported with '.json' extension
+  },
+  "include": ["src/**/*"],                // Include all TypeScript files in src
+  "exclude": ["node_modules", "build"]    // Exclude node_modules and build directories
+}
