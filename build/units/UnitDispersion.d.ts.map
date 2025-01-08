@@ -1,1 +1,0 @@
-{"version":3,"file":"UnitDispersion.d.ts","sourceRoot":"","sources":["../../src/units/UnitDispersion.ts"],"names":[],"mappings":"AACA,OAAO,EAAE,IAAI,EAAE,MAAM,QAAQ,CAAC;AAE9B,qBAAa,cAAe,SAAQ,IAAI;IACpC,MAAM,CAAC,eAAe,iBAAyF;gBAG3G,IAAI,EAAE,MAAM,EACZ,MAAM,EAAE,MAAM,EACd,WAAW,EAAE,MAAM,EACnB,wBAAwB,EAAE,MAAM;CAIvC"}

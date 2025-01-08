@@ -1,1 +1,0 @@
-{"version":3,"file":"UnitIlluminance.d.ts","sourceRoot":"","sources":["../../src/units/UnitIlluminance.ts"],"names":[],"mappings":"AACA,OAAO,EAAE,IAAI,EAAE,MAAM,QAAQ,CAAC;AAE9B,qBAAa,eAAgB,SAAQ,IAAI;IACrC,MAAM,CAAC,GAAG,kBAA4E;gBAGlF,IAAI,EAAE,MAAM,EACZ,MAAM,EAAE,MAAM,EACd,WAAW,EAAE,MAAM,EACnB,wBAAwB,EAAE,MAAM;CAIvC"}
