@@ -61,13 +61,13 @@ Each measurement type comes with its own set of units, enabling precise and cont
 Install the library via npm:
 
 ```bash
-npm install measurement
+npm install measure-convert
 ```
 
 Or using Yarn:
 
 ```bash
-yarn add measurement
+yarn add measure-convert
 ```
 
 ## Usage
@@ -77,8 +77,8 @@ yarn add measurement
 To perform a basic unit conversion, create a `Measurement` instance with a value and its corresponding unit, then convert it to the desired unit.
 
 ```typescript
-import { Measurement } from 'measurement';
-import { UnitTemperature } from 'measurement';
+import { Measurement } from 'measure-convert';
+import { UnitTemperature } from 'measure-convert';
 
 // Convert 100°C to Fahrenheit
 const tempCelsius = new Measurement(100, UnitTemperature.celsius);
@@ -95,8 +95,8 @@ console.log(`${tempCelsius.value}°C is equal to ${tempFahrenheit.value}°F`);
 You can add or subtract two measurements, provided they are of the same measurement type.
 
 ```typescript
-import { Measurement } from 'measurement';
-import { UnitSpeed } from 'measurement';
+import { Measurement } from 'measure-convert';
+import { UnitSpeed } from 'measure-convert';
 
 // Add 60 mph to 100 km/h
 const speed1 = new Measurement(100, UnitSpeed.kilometersPerHour);
@@ -114,8 +114,8 @@ console.log(`Total Speed: ${totalSpeed.value} km/h`);
 Determine if two measurements are within a specified tolerance of each other.
 
 ```typescript
-import { Measurement } from 'measurement';
-import { UnitLength } from 'measurement';
+import { Measurement } from 'measure-convert';
+import { UnitLength } from 'measure-convert';
 
 // Check if 100 meters is close to 328.084 feet within 0.1 meters tolerance
 const length1 = new Measurement(100, UnitLength.meters);
@@ -217,7 +217,7 @@ Each `Unit` class provides predefined units relevant to its measurement type. Fo
 #### Example: UnitTemperature
 
 ```typescript
-import { Unit } from 'measurement';
+import { Unit } from 'measure-convert';
 
 // Access predefined temperature units
 const celsius = UnitTemperature.celsius;
@@ -230,8 +230,8 @@ const kelvin = UnitTemperature.kelvin;
 ### Temperature Conversion
 
 ```typescript
-import { Measurement } from 'measurement';
-import { UnitTemperature } from 'measurement';
+import { Measurement } from 'measure-convert';
+import { UnitTemperature } from 'measure-convert';
 
 // Convert 100°C to Fahrenheit
 const tempCelsius = new Measurement(100, UnitTemperature.celsius);
@@ -244,8 +244,8 @@ console.log(`${tempCelsius.value}°C is equal to ${tempFahrenheit.value}°F`);
 ### Speed Conversion and Comparison
 
 ```typescript
-import { Measurement } from 'measurement';
-import { UnitSpeed } from 'measurement';
+import { Measurement } from 'measure-convert';
+import { UnitSpeed } from 'measure-convert';
 
 // Create speed measurements
 const speedKmH = new Measurement(100, UnitSpeed.kilometersPerHour);
