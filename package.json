@@ -1,6 +1,6 @@
 {
   "name": "measure-convert",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "description": "TypeScript Measurements Library: A robust TypeScript-based tool for managing units of measurement. It offers abstract classes for dimensional and dimensionless units, supporting conversions and comprehensive formatting. Ideal for implementing common physical quantities like mass, length, duration, and speed in JavaScript/Typescript projects.",
   "main": "build/index.js",
   "types": "build/index.d.ts",
@@ -74,7 +74,7 @@
     "API"
   ],
   "bugs": {
-    "url": "https://github.com/magnacartatron/measurements/issues"
+    "url": "https://github.com/magnacartatron/measurement/issues"
   },
-  "homepage": "https://github.com/magnacartatron/measurements#readme"
+  "homepage": "https://github.com/magnacartatron/measurement#readme"
 }
