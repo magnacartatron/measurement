@@ -1,6 +1,6 @@
 {
   "name": "measure-convert",
-  "version": "1.0.4",
+  "version": "1.0.5",
   "description": "JS/TS package for managing units of measurement. Convert, add, subtract, multiply, divide, and compare units of measurement.",
   "main": "build/index.js",
   "types": "build/index.d.ts",
@@ -71,7 +71,10 @@
     "mass",
     "concentration",
     "units",
-    "API"
+    "API",
+    "unit-conversion",
+    "convert-units",
+    "data"
   ],
   "bugs": {
     "url": "https://github.com/magnacartatron/measurement/issues"
