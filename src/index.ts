@@ -23,3 +23,4 @@ export { UnitPressure } from "./units/UnitPressure";
 export { UnitSpeed } from "./units/UnitSpeed";
 export { UnitTemperature } from "./units/UnitTemperature";
 export { UnitVolume } from "./units/UnitVolume";
+export { UnitBiologicalActivity } from "./units/UnitBiologicalActivity";
