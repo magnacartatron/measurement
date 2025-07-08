@@ -124,8 +124,12 @@ describe('UnitAngle Tests', () => {
     expect(angleDegrees.longLabel).toBe('90 Degrees');
 
     const angleRadians = new Measurement(Math.PI, UnitAngle.radians);
-    expect(angleRadians.shortLabel).toBe(`${Math.PI} rad`);
-    expect(angleRadians.longLabel).toBe(`${Math.PI} Radians`);
+    // With intelligent formatting, Math.PI gets rounded to 2 decimal places
+    expect(angleRadians.shortLabel).toBe('3.14 rad');
+    expect(angleRadians.longLabel).toBe('3.14 Radians');
+    
+    // Test precise formatting when exact value is needed
+    expect(angleRadians.getShortLabel(15)).toBe(`${Math.PI} rad`);
   });
 
   // Test edge cases (zero, negative, large numbers, decimal precision)
