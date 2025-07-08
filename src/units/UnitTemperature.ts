@@ -4,7 +4,6 @@ import { Unit } from "./Unit";
 export class UnitTemperature extends Unit {
     static kelvin = new UnitTemperature("Kelvin", "K", "Absolute temperature scale", 1, 0, 1);
     static celsius = new UnitTemperature("Degree Celsius", "°C", "Relative temperature scale based on the freezing and boiling points of water", 1, 273.15, 1);
-    // eslint-disable-next-line no-loss-of-precision
     static fahrenheit = new UnitTemperature("Degree Fahrenheit", "°F", "Relative temperature scale with the freezing point of water at 32°F and boiling point at 212°F", 0.55555555555556, 255.37222222222427, 1);
 
     constructor(

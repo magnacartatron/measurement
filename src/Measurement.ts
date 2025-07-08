@@ -3,6 +3,67 @@ import { Unit } from "./units/Unit";
 import { UnitAngle } from "./units/UnitAngle";
 import { UnitFuelEfficiency } from "./units/UnitFuelEfficiency";
 import { UnitTemperature } from "./units/UnitTemperature";
+import { UnitAcceleration } from "./units/UnitAcceleration";
+import { UnitArea } from "./units/UnitArea";
+import { UnitConcentrationMass } from "./units/UnitConcentrationMass";
+import { UnitDispersion } from "./units/UnitDispersion";
+import { UnitDuration } from "./units/UnitDuration";
+import { UnitElectricCharge } from "./units/UnitElectricCharge";
+import { UnitElectricCurrent } from "./units/UnitElectricCurrent";
+import { UnitElectricPotentialDifference } from "./units/UnitElectricPotentialDifference";
+import { UnitElectricResistance } from "./units/UnitElectricResistance";
+import { UnitEnergy } from "./units/UnitEnergy";
+import { UnitFrequency } from "./units/UnitFrequency";
+import { UnitIlluminance } from "./units/UnitIlluminance";
+import { UnitInformationStorage } from "./units/UnitInformationStorage";
+import { UnitLength } from "./units/UnitLength";
+import { UnitMass } from "./units/UnitMass";
+import { UnitPower } from "./units/UnitPower";
+import { UnitPressure } from "./units/UnitPressure";
+import { UnitSpeed } from "./units/UnitSpeed";
+import { UnitVolume } from "./units/UnitVolume";
+import { UnitBiologicalActivity } from "./units/UnitBiologicalActivity";
+
+// Static registry of all unit classes for detection
+const UNIT_CLASSES = [
+    { name: 'UnitAcceleration', class: UnitAcceleration },
+    { name: 'UnitAngle', class: UnitAngle },
+    { name: 'UnitArea', class: UnitArea },
+    { name: 'UnitConcentrationMass', class: UnitConcentrationMass },
+    { name: 'UnitDispersion', class: UnitDispersion },
+    { name: 'UnitDuration', class: UnitDuration },
+    { name: 'UnitElectricCharge', class: UnitElectricCharge },
+    { name: 'UnitElectricCurrent', class: UnitElectricCurrent },
+    { name: 'UnitElectricPotentialDifference', class: UnitElectricPotentialDifference },
+    { name: 'UnitElectricResistance', class: UnitElectricResistance },
+    { name: 'UnitEnergy', class: UnitEnergy },
+    { name: 'UnitFrequency', class: UnitFrequency },
+    { name: 'UnitFuelEfficiency', class: UnitFuelEfficiency },
+    { name: 'UnitIlluminance', class: UnitIlluminance },
+    { name: 'UnitInformationStorage', class: UnitInformationStorage },
+    { name: 'UnitLength', class: UnitLength },
+    { name: 'UnitMass', class: UnitMass },
+    { name: 'UnitPower', class: UnitPower },
+    { name: 'UnitPressure', class: UnitPressure },
+    { name: 'UnitSpeed', class: UnitSpeed },
+    { name: 'UnitTemperature', class: UnitTemperature },
+    { name: 'UnitVolume', class: UnitVolume },
+    { name: 'UnitBiologicalActivity', class: UnitBiologicalActivity },
+];
+
+export interface SerializedMeasurement {
+    value: number;
+    unit: {
+        name: string;
+        symbol: string;
+        description: string;
+        baseUnitConversionFactor: number;
+        // Temperature and fuel efficiency units have additional properties
+        coefficient?: number;
+        constant?: number;
+        baseUnitForConversion?: number;
+    };
+}
 
 export class Measurement<U extends Unit> {
     constructor(public value: number, public unit: U) { }
@@ -118,16 +179,155 @@ export class Measurement<U extends Unit> {
         return measurement1.value <= convertedMeasurement2.value;
     }
 
+    // Helper method to format value with intelligent decimal places
+    private formatValue(value: number, decimalPlaces?: number, showApprox: boolean = false): string {
+        if (decimalPlaces !== undefined) {
+            // Use specified decimal places, but avoid showing 0 for significant values
+            const rounded = Number(value.toFixed(decimalPlaces));
+            if (rounded === 0 && value > 0) {
+                // If rounding to 0 but value is positive, show with more decimals or approx
+                if (showApprox) {
+                    return `~${rounded}`;
+                }
+                // Find minimum decimal places needed to avoid 0
+                for (let i = decimalPlaces + 1; i <= 6; i++) {
+                    const testRounded = Number(value.toFixed(i));
+                    if (testRounded > 0) {
+                        return testRounded.toString();
+                    }
+                }
+                return showApprox ? `~0` : `<0.000001`;
+            }
+            return rounded.toString();
+        }
+        
+        // Intelligent default decimal places
+        const absValue = Math.abs(value);
+        let defaultDecimals: number;
+        
+        if (absValue >= 100) {
+            defaultDecimals = 0;
+        } else if (absValue >= 10) {
+            defaultDecimals = 1;
+        } else if (absValue >= 1) {
+            defaultDecimals = 2;
+        } else if (absValue >= 0.1) {
+            defaultDecimals = 3;
+        } else {
+            defaultDecimals = 4;
+        }
+        
+        const rounded = Number(value.toFixed(defaultDecimals));
+        if (rounded === 0 && value > 0) {
+            return showApprox ? `~0` : `<${Math.pow(10, -defaultDecimals)}`;
+        }
+        
+        return rounded.toString();
+    }
+
     // Customized short label method for handling degrees specifically
     get shortLabel(): string {
+        return this.getShortLabel();
+    }
+
+    getShortLabel(decimalPlaces?: number, showApprox: boolean = false): string {
+        const formattedValue = this.formatValue(this.value, decimalPlaces, showApprox);
+        
         // Check if the unit is 'degrees'
         if (this.unit === UnitAngle.degrees) {
-            return `${this.value}${this.unit.symbol}`;  // No space for degrees
+            return `${formattedValue}${this.unit.symbol}`;  // No space for degrees
         }
-        return `${this.value} ${this.unit.symbol}`;  // Default formatting for others
+        return `${formattedValue} ${this.unit.symbol}`;  // Default formatting for others
     }
 
     get longLabel(): string {
-        return `${this.value} ${this.unit.name}`;
+        return this.getLongLabel();
     }
+
+    getLongLabel(decimalPlaces?: number, showApprox: boolean = false): string {
+        const formattedValue = this.formatValue(this.value, decimalPlaces, showApprox);
+        return `${formattedValue} ${this.unit.name}`;
+    }
+
+    // Hydrate when you know the unit type
+    static hydrate<T extends typeof Unit, U extends InstanceType<T>>(
+        UnitClass: T, 
+        data: SerializedMeasurement
+    ): Measurement<U> {
+        const { value, unit: unitData } = data;
+        
+        // Find matching unit in the specified unit class
+        const staticProps = Object.getOwnPropertyNames(UnitClass);
+        
+        for (const propName of staticProps) {
+            const staticUnit = (UnitClass as any)[propName];
+            
+            // Skip non-unit properties
+            if (!staticUnit || typeof staticUnit !== 'object' || !(staticUnit instanceof Unit)) {
+                continue;
+            }
+            
+            // Check if this unit matches our serialized data
+            if (staticUnit.name === unitData.name &&
+                staticUnit.symbol === unitData.symbol &&
+                staticUnit.baseUnitConversionFactor === unitData.baseUnitConversionFactor) {
+                return new Measurement<U>(value, staticUnit as U);
+            }
+        }
+        
+        throw new Error(`Unable to hydrate measurement: No matching unit found in ${UnitClass.name} for "${unitData.name}"`);
+    }
+
+    // Auto-hydrate by detecting the unit type first
+    static hydrateAuto(data: SerializedMeasurement): Measurement<any> {
+        for (const { class: UnitClass } of UNIT_CLASSES) {
+            // Get all static properties that are unit instances
+            const staticProps = Object.getOwnPropertyNames(UnitClass);
+            
+            for (const propName of staticProps) {
+                const staticUnit = (UnitClass as any)[propName];
+                
+                // Skip non-unit properties
+                if (!staticUnit || typeof staticUnit !== 'object' || !(staticUnit instanceof Unit)) {
+                    continue;
+                }
+                
+                // Check if this unit matches our serialized data
+                if (staticUnit.name === data.unit.name &&
+                    staticUnit.symbol === data.unit.symbol &&
+                    staticUnit.baseUnitConversionFactor === data.unit.baseUnitConversionFactor) {
+                    return new Measurement(data.value, staticUnit);
+                }
+            }
+        }
+        
+        throw new Error(`Unable to hydrate measurement: Unknown unit with name "${data.unit.name}", symbol "${data.unit.symbol}"`);
+    }
+
+    // Detect what unit type a serialized measurement is (for advanced use cases)
+    static detectUnitType(data: SerializedMeasurement): string | null {
+        for (const { name: className, class: UnitClass } of UNIT_CLASSES) {
+            // Get all static properties that are unit instances
+            const staticProps = Object.getOwnPropertyNames(UnitClass);
+            
+            for (const propName of staticProps) {
+                const staticUnit = (UnitClass as any)[propName];
+                
+                // Skip non-unit properties
+                if (!staticUnit || typeof staticUnit !== 'object' || !(staticUnit instanceof Unit)) {
+                    continue;
+                }
+                
+                // Check if this unit matches our serialized data
+                if (staticUnit.name === data.unit.name &&
+                    staticUnit.symbol === data.unit.symbol &&
+                    staticUnit.baseUnitConversionFactor === data.unit.baseUnitConversionFactor) {
+                    return className;
+                }
+            }
+        }
+        
+        return null;
+    }
+
 }

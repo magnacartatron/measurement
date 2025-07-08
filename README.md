@@ -9,8 +9,11 @@ A robust and comprehensive TypeScript library for handling a wide array of measu
 - [Installation](#installation)
 - [Usage](#usage)
   - [Basic Conversion](#basic-conversion)
+  - [Formatting with Decimal Places](#formatting-with-decimal-places)
   - [Adding and Subtracting Measurements](#adding-and-subtracting-measurements)
   - [Checking Proximity with `closeTo`](#checking-proximity-with-closeto)
+  - [Database Serialization and Hydration](#database-serialization-and-hydration)
+- [Quick Reference: Unit Types and Common Units](#quick-reference-unit-types-and-common-units)
 - [API Reference](#api-reference)
   - [Measurement Class](#measurement-class)
   - [Unit Classes](#unit-classes)
@@ -23,6 +26,8 @@ A robust and comprehensive TypeScript library for handling a wide array of measu
 
 - **Wide Range of Units:** Supports over 20 different measurement types, including Temperature, Speed, Length, Mass, Volume, and more.
 - **Accurate Conversions:** Utilizes precise conversion factors to ensure minimal rounding errors.
+- **Intelligent Formatting:** Smart decimal place handling with customizable precision control.
+- **Database Integration:** Seamless serialization and hydration for database storage (MongoDB, Parse Server, etc.).
 - **Extensible Design:** Easily add new units and measurement types as needed.
 - **Comprehensive Testing:** Ensures reliability with thorough unit tests covering all functionalities.
 - **TypeScript Support:** Leverages TypeScript for type safety and enhanced developer experience.
@@ -77,8 +82,7 @@ yarn add measure-convert
 To perform a basic unit conversion, create a `Measurement` instance with a value and its corresponding unit, then convert it to the desired unit.
 
 ```typescript
-import { Measurement } from 'measure-convert';
-import { UnitTemperature } from 'measure-convert';
+import { Measurement, UnitTemperature } from 'measure-convert';
 
 // Convert 100°C to Fahrenheit
 const tempCelsius = new Measurement(100, UnitTemperature.celsius);
@@ -90,32 +94,56 @@ console.log(`${tempCelsius.value}°C is equal to ${tempFahrenheit.value}°F`);
 
 ```100°C is equal to 212°F```
 
+### Formatting with Decimal Places
+
+Control how values are displayed with intelligent decimal formatting:
+
+```typescript
+import { Measurement, UnitMass } from 'measure-convert';
+
+const weight = new Measurement(4.0000000000123, UnitMass.grams);
+
+// Intelligent defaults (0 decimals for values ≥100, 2 for 1-10, etc.)
+console.log(weight.shortLabel); // "4 g"
+
+// Force specific decimal places
+console.log(weight.getShortLabel(2)); // "4.00 g"
+
+// Smart rounding avoids showing 0 for significant values
+const smallWeight = new Measurement(0.5, UnitMass.grams);
+console.log(smallWeight.getShortLabel(0)); // "0.5 g" (not "0 g")
+
+// Show approximation for very small values
+const tinyWeight = new Measurement(0.09, UnitMass.grams);
+console.log(tinyWeight.getShortLabel(0, true)); // "~0 g"
+```
+
 ### Adding and Subtracting Measurements
 
 You can add or subtract two measurements, provided they are of the same measurement type.
 
 ```typescript
-import { Measurement } from 'measure-convert';
-import { UnitSpeed } from 'measure-convert';
+import { Measurement, UnitMass, UnitVolume } from 'measure-convert';
 
-// Add 60 mph to 100 km/h
-const speed1 = new Measurement(100, UnitSpeed.kilometersPerHour);
-const speed2 = new Measurement(60, UnitSpeed.milesPerHour);
-const totalSpeed = speed1.add(speed2.converted(UnitSpeed.kilometersPerHour));
-console.log(`Total Speed: ${totalSpeed.value} km/h`);
+// Adding masses (cooking example)
+const flour = new Measurement(120, UnitMass.grams);
+const sugar = new Measurement(0.25, UnitMass.pounds);
+const totalMass = flour.add(sugar.converted(UnitMass.grams));
+console.log(totalMass.shortLabel); // "233.4 g"
+
+// Adding volumes
+const water = new Measurement(1, UnitVolume.cups);
+const milk = new Measurement(250, UnitVolume.milliliters);
+const totalVolume = water.add(milk.converted(UnitVolume.cups));
+console.log(totalVolume.getShortLabel(2)); // "2.04 cup"
 ```
-
-**Output:**
-
-```Total Speed: 196.56064 km/h```
 
 ### Checking Proximity with `closeTo`
 
 Determine if two measurements are within a specified tolerance of each other.
 
 ```typescript
-import { Measurement } from 'measure-convert';
-import { UnitLength } from 'measure-convert';
+import { Measurement, UnitLength } from 'measure-convert';
 
 // Check if 100 meters is close to 328.084 feet within 0.1 meters tolerance
 const length1 = new Measurement(100, UnitLength.meters);
@@ -127,6 +155,57 @@ console.log(`Are the lengths close? ${isClose}`);
 **Output:**
 
 ```Are the lengths close? true```
+
+## Quick Reference: Unit Types and Common Units
+
+### Mass (UnitMass)
+```typescript
+import { UnitMass } from 'measure-convert';
+
+UnitMass.grams        // g
+UnitMass.kilograms    // kg
+UnitMass.milligrams   // mg
+UnitMass.ounces       // oz
+UnitMass.pounds       // lb
+```
+
+### Volume (UnitVolume)
+```typescript
+import { UnitVolume } from 'measure-convert';
+
+UnitVolume.milliliters    // mL
+UnitVolume.liters         // L
+UnitVolume.teaspoons      // tsp
+UnitVolume.tablespoons    // tbsp
+UnitVolume.cups           // cup
+UnitVolume.fluidOunces    // fl oz
+UnitVolume.pints          // pt
+UnitVolume.quarts         // qt
+UnitVolume.gallons        // gal
+```
+
+### Temperature (UnitTemperature)
+```typescript
+import { UnitTemperature } from 'measure-convert';
+
+UnitTemperature.celsius     // °C
+UnitTemperature.fahrenheit  // °F
+UnitTemperature.kelvin      // K
+```
+
+### Length (UnitLength)
+```typescript
+import { UnitLength } from 'measure-convert';
+
+UnitLength.millimeters  // mm
+UnitLength.centimeters  // cm
+UnitLength.meters       // m
+UnitLength.kilometers   // km
+UnitLength.inches       // in
+UnitLength.feet         // ft
+UnitLength.yards        // yd
+UnitLength.miles        // mi
+```
 
 ## API Reference
 
@@ -151,6 +230,22 @@ constructor(value: number, unit: Unit)
 
   ```typescript
   converted<V extends Unit>(targetUnit: V): Measurement<V>
+  ```
+
+- **`getShortLabel(decimalPlaces?: number, showApprox?: boolean): string`**
+  
+  Returns a formatted string with the unit symbol, with optional decimal place control.
+
+  ```typescript
+  getShortLabel(decimalPlaces?: number, showApprox?: boolean): string
+  ```
+
+- **`getLongLabel(decimalPlaces?: number, showApprox?: boolean): string`**
+  
+  Returns a formatted string with the full unit name, with optional decimal place control.
+
+  ```typescript
+  getLongLabel(decimalPlaces?: number, showApprox?: boolean): string
   ```
 
 - **`add(other: Measurement<U>): Measurement<U>`**
@@ -183,6 +278,30 @@ constructor(value: number, unit: Unit)
 
   ```typescript
   static closeTo<U extends Unit>(measurement1: Measurement<U>, measurement2: Measurement<U>, tolerance: number): boolean
+  ```
+
+- **`Static hydrateAuto(data): Measurement<any>`**
+  
+  Auto-detects unit type and restores a `Measurement` object from serialized data (recommended).
+
+  ```typescript
+  static hydrateAuto(data: SerializedMeasurement): Measurement<any>
+  ```
+
+- **`Static hydrate(UnitClass, data): Measurement<U>`**
+  
+  Restores a `Measurement` object from serialized data when you know the unit type (for type safety).
+
+  ```typescript
+  static hydrate<T extends typeof Unit, U extends InstanceType<T>>(UnitClass: T, data: SerializedMeasurement): Measurement<U>
+  ```
+
+- **`Static detectUnitType(data): string | null`**
+  
+  Detects what unit type a serialized measurement belongs to (for advanced use cases).
+
+  ```typescript
+  static detectUnitType(data: SerializedMeasurement): string | null
   ```
 
 ### Unit Classes
@@ -227,48 +346,104 @@ const kelvin = UnitTemperature.kelvin;
 
 ## Examples
 
-### Temperature Conversion
+### Cooking/Nutrition Examples
 
 ```typescript
-import { Measurement } from 'measure-convert';
-import { UnitTemperature } from 'measure-convert';
+import { Measurement, UnitMass, UnitVolume, UnitTemperature } from 'measure-convert';
 
-// Convert 100°C to Fahrenheit
-const tempCelsius = new Measurement(100, UnitTemperature.celsius);
-const tempFahrenheit = tempCelsius.converted(UnitTemperature.fahrenheit);
-console.log(`${tempCelsius.value}°C is equal to ${tempFahrenheit.value}°F`);
+// Recipe scaling
+const flourPerServing = new Measurement(120, UnitMass.grams);
+const additionalFlour = new Measurement(360, UnitMass.grams); // 3 more servings
+const flourFor4Servings = flourPerServing.add(additionalFlour);
+console.log(`Flour needed: ${flourFor4Servings.getShortLabel(0)}`);
+// Output: Flour needed: 480 g
 
-// Output: 100°C is equal to 212°F
+// Unit conversion for international recipes
+const butter = new Measurement(0.5, UnitMass.pounds);
+const butterInGrams = butter.converted(UnitMass.grams);
+console.log(`${butter.shortLabel} = ${butterInGrams.shortLabel}`);
+// Output: 0.5 lb = 227 g
+
+// Volume conversions
+const milk = new Measurement(1, UnitVolume.cups);
+const milkInMl = milk.converted(UnitVolume.milliliters);
+console.log(`${milk.shortLabel} = ${milkInMl.getShortLabel(0)}`);
+// Output: 1 cup = 240 mL
+
+// Temperature for cooking
+const ovenTemp = new Measurement(350, UnitTemperature.fahrenheit);
+const ovenTempC = ovenTemp.converted(UnitTemperature.celsius);
+console.log(`Oven: ${ovenTemp.shortLabel} = ${ovenTempC.getShortLabel(0)}`);
+// Output: Oven: 350°F = 177°C
 ```
 
-### Speed Conversion and Comparison
+### Precision Control for Nutritional Data
 
 ```typescript
-import { Measurement } from 'measure-convert';
-import { UnitSpeed } from 'measure-convert';
+import { Measurement, UnitMass } from 'measure-convert';
 
-// Create speed measurements
-const speedKmH = new Measurement(100, UnitSpeed.kilometersPerHour);
-const speedMph = new Measurement(60, UnitSpeed.milesPerHour);
+// Nutritional values often need precise formatting
+const protein = new Measurement(23.456789, UnitMass.grams);
+const fat = new Measurement(0.123456, UnitMass.grams);
 
-// Convert mph to km/h
-const convertedMph = speedMph.converted(UnitSpeed.kilometersPerHour);
-console.log(`${speedMph.value} mph is equal to ${convertedMph.value} km/h`);
+// Standard nutrition label formatting (1 decimal place)
+console.log(`Protein: ${protein.getShortLabel(1)}`);     // "23.5 g"
+console.log(`Fat: ${fat.getShortLabel(1)}`);             // "0.1 g"
 
-// Output: 60 mph is equal to 96.56064 km/h
+// Scientific precision (3 decimal places)
+console.log(`Precise protein: ${protein.getShortLabel(3)}`); // "23.457 g"
 
-// Add speeds
-const totalSpeed = speedKmH.add(convertedMph);
-console.log(`Total Speed: ${totalSpeed.value} km/h`);
-
-// Output: Total Speed: 196.56064 km/h
-
-// Check if speeds are close within 1 km/h tolerance
-const isClose = speedKmH.closeTo(convertedMph, 1);
-console.log(`Are the speeds close? ${isClose}`);
-
-// Output: Are the speeds close? false
+// Handle trace amounts
+const trace = new Measurement(0.001, UnitMass.grams);
+console.log(`Trace amount: ${trace.getShortLabel(0, true)}`); // "~0 g"
 ```
+
+### Database Serialization and Hydration
+
+When storing `Measurement` objects in databases (MongoDB, Parse Server, etc.), they get serialized as plain objects and lose their methods. Use the hydration system to restore full functionality:
+
+```typescript
+import { Measurement, UnitEnergy } from 'measure-convert';
+
+// Original measurement
+const energy = new Measurement(100, UnitEnergy.kilocalories);
+
+// When saved to database, it becomes a plain object like:
+const dbData = {
+  "value": 100,
+  "unit": {
+    "name": "Kilocalories",
+    "symbol": "kCal",
+    "description": "Unit of measure for energy",
+    "baseUnitConversionFactor": 4184
+  }
+};
+
+// SIMPLEST: Auto-detect and hydrate in one step
+const measurement = Measurement.hydrateAuto(dbData);
+console.log(measurement.shortLabel); // "100 kCal"
+console.log(measurement.converted(UnitEnergy.joules).shortLabel); // "418400 J"
+
+// ALTERNATIVE: When you need type safety, specify the unit class
+const typedMeasurement = Measurement.hydrate(UnitEnergy, dbData);
+// Returns Measurement<UnitEnergy> with full TypeScript typing
+
+// ADVANCED: Just detect the type (for complex logic)
+const unitType = Measurement.detectUnitType(dbData);
+console.log(unitType); // "UnitEnergy"
+```
+
+**When to use hydration:**
+- Loading measurements from databases (MongoDB, Parse Server, Firebase, etc.)
+- Receiving measurement data from APIs as JSON
+- Restoring measurements from localStorage or sessionStorage
+- Any time you have a plain object that was originally a `Measurement`
+
+**The hydrated measurement has all the original functionality:**
+- `.converted()` - Unit conversion
+- `.add()`, `.subtract()` - Arithmetic operations  
+- `.shortLabel`, `.longLabel` - Formatted display
+- `.closeTo()`, `.equals()` - Comparisons
 
 ## Testing
 
