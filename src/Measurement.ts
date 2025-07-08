@@ -179,6 +179,26 @@ export class Measurement<U extends Unit> {
         return measurement1.value <= convertedMeasurement2.value;
     }
 
+    ratioTo(other: Measurement<U>): number {
+        return Measurement.ratioTo(this, other);
+    }
+
+    static ratioTo<U extends Unit>(measurement1: Measurement<U>, measurement2: Measurement<U>): number {
+        const convertedMeasurement2 = measurement2.converted(measurement1.unit);
+        if (convertedMeasurement2.value === 0) {
+            throw new Error("Cannot calculate ratio: denominator measurement has zero value");
+        }
+        return measurement1.value / convertedMeasurement2.value;
+    }
+
+    scaledBy(factor: number): Measurement<U> {
+        return Measurement.scaledBy(this, factor);
+    }
+
+    static scaledBy<U extends Unit>(measurement: Measurement<U>, factor: number): Measurement<U> {
+        return new Measurement<U>(measurement.value * factor, measurement.unit);
+    }
+
     // Helper method to format value with intelligent decimal places
     private formatValue(value: number, decimalPlaces?: number, showApprox: boolean = false): string {
         if (decimalPlaces !== undefined) {

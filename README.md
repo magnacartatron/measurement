@@ -27,6 +27,7 @@ A robust and comprehensive TypeScript library for handling a wide array of measu
 - **Wide Range of Units:** Supports over 20 different measurement types, including Temperature, Speed, Length, Mass, Volume, and more.
 - **Accurate Conversions:** Utilizes precise conversion factors to ensure minimal rounding errors.
 - **Intelligent Formatting:** Smart decimal place handling with customizable precision control.
+- **Scaling & Ratios:** Calculate ratios between measurements and scale values for nutrition calculations and recipe scaling.
 - **Database Integration:** Seamless serialization and hydration for database storage (MongoDB, Parse Server, etc.).
 - **Extensible Design:** Easily add new units and measurement types as needed.
 - **Comprehensive Testing:** Ensures reliability with thorough unit tests covering all functionalities.
@@ -264,6 +265,22 @@ constructor(value: number, unit: Unit)
   subtract(other: Measurement<U>): Measurement<U>
   ```
 
+- **`ratioTo(other: Measurement<U>): number`**
+  
+  Calculates the ratio between two measurements of the same type.
+
+  ```typescript
+  ratioTo(other: Measurement<U>): number
+  ```
+
+- **`scaledBy(factor: number): Measurement<U>`**
+  
+  Scales a measurement by a factor while preserving the unit.
+
+  ```typescript
+  scaledBy(factor: number): Measurement<U>
+  ```
+
 - **`closeTo(other: Measurement<U>, tolerance: number): boolean`**
   
   Checks if another measurement is within a specified `tolerance`.
@@ -396,6 +413,41 @@ console.log(`Precise protein: ${protein.getShortLabel(3)}`); // "23.457 g"
 // Handle trace amounts
 const trace = new Measurement(0.001, UnitMass.grams);
 console.log(`Trace amount: ${trace.getShortLabel(0, true)}`); // "~0 g"
+```
+
+### Scaling for Nutrition Calculations
+
+Perfect for nutrition apps, recipe scaling, and food portion calculations:
+
+```typescript
+import { Measurement, UnitMass, UnitEnergy, UnitVolume } from 'measure-convert';
+
+// Calculate nutrition per serving from per-100g values
+const energyPer100g = new Measurement(400, UnitEnergy.calories);
+const foodPortion = new Measurement(20, UnitMass.grams);
+const baseReference = new Measurement(100, UnitMass.grams);
+
+// Calculate the ratio and scale the energy
+const ratio = foodPortion.ratioTo(baseReference);  // 0.2
+const portionEnergy = energyPer100g.scaledBy(ratio);  // 80 calories
+console.log(`Energy per portion: ${portionEnergy.shortLabel}`);
+// Output: Energy per portion: 80 Cal
+
+// Works with different units - volume-based nutrition
+const energyPer100ml = new Measurement(250, UnitEnergy.kilocalories);
+const servingSize = new Measurement(0.25, UnitVolume.liters);
+const mlReference = new Measurement(100, UnitVolume.milliliters);
+
+const volumeRatio = servingSize.ratioTo(mlReference);  // 2.5
+const servingEnergy = energyPer100ml.scaledBy(volumeRatio);  // 625 kcal
+console.log(`Energy per serving: ${servingEnergy.shortLabel}`);
+// Output: Energy per serving: 625 kCal
+
+// Recipe scaling example
+const flourPerServing = new Measurement(120, UnitMass.grams);
+const scaledFlour = flourPerServing.scaledBy(4);  // Scale for 4 servings
+console.log(`Flour needed: ${scaledFlour.shortLabel}`);
+// Output: Flour needed: 480 g
 ```
 
 ### Database Serialization and Hydration
