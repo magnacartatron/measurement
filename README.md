@@ -13,6 +13,7 @@ A robust and comprehensive TypeScript library for handling a wide array of measu
   - [Adding and Subtracting Measurements](#adding-and-subtracting-measurements)
   - [Checking Proximity with `closeTo`](#checking-proximity-with-closeto)
   - [Database Serialization and Hydration](#database-serialization-and-hydration)
+  - [Compact Database Format](#compact-database-format)
 - [Quick Reference: Unit Types and Common Units](#quick-reference-unit-types-and-common-units)
 - [API Reference](#api-reference)
   - [Measurement Class](#measurement-class)
@@ -28,7 +29,7 @@ A robust and comprehensive TypeScript library for handling a wide array of measu
 - **Accurate Conversions:** Utilizes precise conversion factors to ensure minimal rounding errors.
 - **Intelligent Formatting:** Smart decimal place handling with customizable precision control.
 - **Scaling & Ratios:** Calculate ratios between measurements and scale values for nutrition calculations and recipe scaling.
-- **Database Integration:** Seamless serialization and hydration for database storage (MongoDB, Parse Server, etc.).
+- **Database Integration:** Seamless serialization and hydration for database storage (MongoDB, Parse Server, etc.) with compact format option.
 - **Extensible Design:** Easily add new units and measurement types as needed.
 - **Comprehensive Testing:** Ensures reliability with thorough unit tests covering all functionalities.
 - **TypeScript Support:** Leverages TypeScript for type safety and enhanced developer experience.
@@ -321,6 +322,22 @@ constructor(value: number, unit: Unit)
   static detectUnitType(data: SerializedMeasurement): string | null
   ```
 
+- **`toCompact(): CompactMeasurementBase`**
+  
+  Converts the measurement to a compact format for efficient database storage.
+
+  ```typescript
+  toCompact(): CompactMeasurementBase
+  ```
+
+- **`Static fromCompact(data): Measurement<Unit>`**
+  
+  Creates a measurement from compact database format.
+
+  ```typescript
+  static fromCompact(data: CompactMeasurementBase | CompactMeasurement<any>): Measurement<Unit>
+  ```
+
 ### Unit Classes
 
 Each measurement type has its own `Unit` class, encapsulating the specific units and their conversion factors. Below are brief descriptions of each supported `Unit` class.
@@ -496,6 +513,91 @@ console.log(unitType); // "UnitEnergy"
 - `.add()`, `.subtract()` - Arithmetic operations  
 - `.shortLabel`, `.longLabel` - Formatted display
 - `.closeTo()`, `.equals()` - Comparisons
+
+### Compact Database Format
+
+For more efficient database storage, use the compact format which stores only the essential data:
+
+```typescript
+import { Measurement, UnitMass, UnitEnergy, CompactMeasurement } from 'measure-convert';
+
+// Create measurements
+const weight = new Measurement(234.4, UnitMass.grams);
+const energy = new Measurement(100, UnitEnergy.kilocalories);
+
+// Convert to compact format for database storage
+const compactWeight = weight.toCompact();
+// { type: "mass", unit: "g", value: 234.4 }
+
+const compactEnergy = energy.toCompact();
+// { type: "energy", unit: "kCal", value: 100 }
+
+// Store in database (MongoDB, Parse, Firebase, etc.)
+await db.collection('nutrition').insertOne({
+  weight: compactWeight,
+  energy: compactEnergy
+});
+
+// Later, retrieve and restore from database
+const data = await db.collection('nutrition').findOne({});
+const restoredWeight = Measurement.fromCompact(data.weight);
+const restoredEnergy = Measurement.fromCompact(data.energy);
+
+console.log(restoredWeight.shortLabel); // "234 g"
+console.log(restoredEnergy.shortLabel); // "100 kCal"
+```
+
+**Benefits of Compact Format:**
+- **Minimal Storage:** Only stores `type`, `unit` symbol, and `value`
+- **Type Safety:** Full TypeScript support with typed interfaces
+- **Easy Migration:** Works alongside existing serialization
+- **Parse SDK Compatible:** Can be used directly in Parse object definitions
+
+**TypeScript Type Definitions:**
+
+```typescript
+import { CompactMassMeasurement, CompactEnergyMeasurement } from 'measure-convert';
+
+// Define your database schema with typed measurements
+interface NutritionData {
+  consumed: CompactMassMeasurement;  // { type: "mass", unit: MassUnitSymbol, value: number }
+  energy: CompactEnergyMeasurement;   // { type: "energy", unit: EnergyUnitSymbol, value: number }
+}
+
+// Type guards for runtime validation
+import { isCompactMassMeasurement } from 'measure-convert';
+
+if (isCompactMassMeasurement(data)) {
+  // TypeScript knows this is a CompactMassMeasurement
+  const measurement = Measurement.fromCompact(data);
+}
+```
+
+**Comparison: Standard vs Compact Format**
+
+Standard format (what gets saved by default):
+```json
+{
+  "value": 100,
+  "unit": {
+    "name": "Kilocalories",
+    "symbol": "kCal",
+    "description": "Unit of measure for energy",
+    "baseUnitConversionFactor": 4184
+  }
+}
+```
+
+Compact format (using `toCompact()`):
+```json
+{
+  "type": "energy",
+  "unit": "kCal",
+  "value": 100
+}
+```
+
+The compact format reduces storage size by ~70% while maintaining all functionality after restoration.
 
 ## Testing
 

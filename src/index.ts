@@ -1,5 +1,5 @@
 // src/index.ts
-export { Measurement } from "./Measurement";
+export { Measurement, SerializedMeasurement } from "./Measurement";
 export { Unit } from "./units/Unit";
 export { UnitAcceleration } from "./units/UnitAcceleration";
 export { UnitAngle } from "./units/UnitAngle";
@@ -24,3 +24,29 @@ export { UnitSpeed } from "./units/UnitSpeed";
 export { UnitTemperature } from "./units/UnitTemperature";
 export { UnitVolume } from "./units/UnitVolume";
 export { UnitBiologicalActivity } from "./units/UnitBiologicalActivity";
+
+// Export compact measurement types and utilities
+export {
+    CompactMeasurement,
+    CompactMeasurementBase,
+    CompactMassMeasurement,
+    CompactEnergyMeasurement,
+    CompactVolumeMeasurement,
+    UnitType,
+    UnitSymbolMap,
+    MassUnitSymbol,
+    EnergyUnitSymbol,
+    VolumeUnitSymbol,
+    isCompactMeasurement,
+    isCompactMassMeasurement,
+    isCompactEnergyMeasurement,
+    isCompactVolumeMeasurement
+} from "./types/DatabaseTypes";
+
+// Export registry utilities
+export {
+    getUnitByTypeAndSymbol,
+    getUnitType,
+    isValidUnitSymbol,
+    getAvailableSymbols
+} from "./UnitRegistry";

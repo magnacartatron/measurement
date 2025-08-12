@@ -23,6 +23,8 @@ import { UnitPressure } from "./units/UnitPressure";
 import { UnitSpeed } from "./units/UnitSpeed";
 import { UnitVolume } from "./units/UnitVolume";
 import { UnitBiologicalActivity } from "./units/UnitBiologicalActivity";
+import { CompactMeasurement, CompactMeasurementBase, UnitType } from "./types/DatabaseTypes";
+import { getUnitByTypeAndSymbol, getUnitType } from "./UnitRegistry";
 
 // Static registry of all unit classes for detection
 const UNIT_CLASSES = [
@@ -348,6 +350,31 @@ export class Measurement<U extends Unit> {
         }
         
         return null;
+    }
+
+    // Convert to compact format for database storage
+    toCompact(): CompactMeasurementBase {
+        const type = getUnitType(this.unit);
+        if (!type) {
+            throw new Error(`Unable to determine unit type for ${this.unit.name}`);
+        }
+        
+        return {
+            type,
+            unit: this.unit.symbol,
+            value: this.value
+        };
+    }
+
+    // Create from compact format
+    static fromCompact(data: CompactMeasurementBase | CompactMeasurement<any>): Measurement<Unit> {
+        const unit = getUnitByTypeAndSymbol(data.type, data.unit);
+        
+        if (!unit) {
+            throw new Error(`Unknown unit: type="${data.type}", symbol="${data.unit}"`);
+        }
+        
+        return new Measurement(data.value, unit);
     }
 
 }
