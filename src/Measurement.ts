@@ -38,6 +38,22 @@ export type LocaleFormat =
     | 'IN'        // 12,34,567.89 (Indian numbering system)
     | 'AR';       // ١٬٢٣٤٬٥٦٧٫٨٩ (Arabic numerals with Arabic separators)
 
+// Define duration display formats
+export type DurationFormat = 
+    | 'numeric'   // 90.5 (current default behavior)
+    | 'colon'     // 1:30:30 or 1:30 or 0:90
+    | 'labeled';  // 1 hr 30 mins 30 secs
+
+// Define which duration units to display
+export type DurationUnits = 
+    | 'auto'      // Automatically choose best units
+    | 's'         // Seconds only
+    | 'ms'        // Minutes and seconds
+    | 'm'         // Minutes only
+    | 'hm'        // Hours and minutes
+    | 'hms'       // Hours, minutes and seconds
+    | 'h';        // Hours only
+
 // Static registry of all unit classes for detection
 const UNIT_CLASSES = [
     { name: 'UnitAcceleration', class: UnitAcceleration },
@@ -387,6 +403,196 @@ export class Measurement<U extends Unit> {
     getLongLabel(decimalPlaces?: number, showApprox: boolean = false, locale: LocaleFormat = 'NONE'): string {
         const formattedValue = this.formatValue(this.value, decimalPlaces, showApprox, locale);
         return `${formattedValue} ${this.unit.name}`;
+    }
+
+
+    // Special formatting for duration measurements
+    getDurationLabel(
+        format: DurationFormat = 'numeric',
+        units: DurationUnits = 'auto',
+        locale: LocaleFormat = 'NONE'
+    ): string {
+        // Check if this is a duration measurement
+        if (!(this.unit instanceof UnitDuration)) {
+            // Fallback to normal label for non-duration measurements
+            return this.getShortLabel(undefined, false, false, locale);
+        }
+
+        // For numeric format, just use the normal label
+        if (format === 'numeric') {
+            return this.getShortLabel(undefined, false, false, locale);
+        }
+
+        // Convert to seconds for calculations
+        const totalSeconds = this.converted(UnitDuration.seconds).value;
+        
+        // Calculate hours, minutes, and seconds
+        const hours = Math.floor(totalSeconds / 3600);
+        const minutes = Math.floor((totalSeconds % 3600) / 60);
+        const seconds = Math.floor(totalSeconds % 60);
+        const decimalSeconds = totalSeconds % 60;
+
+        // Determine which units to display based on the units parameter
+        let displayHours = false;
+        let displayMinutes = false;
+        let displaySeconds = false;
+
+        switch (units) {
+            case 'auto':
+                // Auto-detect based on value magnitude
+                if (totalSeconds >= 3600) {
+                    displayHours = true;
+                    displayMinutes = totalSeconds % 3600 !== 0;  // Show minutes if not exact hours
+                    displaySeconds = totalSeconds % 60 !== 0;
+                } else if (totalSeconds >= 60) {
+                    displayMinutes = true;
+                    displaySeconds = totalSeconds % 60 !== 0;
+                } else {
+                    displaySeconds = true;
+                }
+                break;
+            case 's':
+                displaySeconds = true;
+                break;
+            case 'ms':
+                displayMinutes = true;
+                displaySeconds = true;
+                break;
+            case 'm':
+                displayMinutes = true;
+                break;
+            case 'hm':
+                displayHours = true;
+                displayMinutes = true;
+                break;
+            case 'hms':
+                displayHours = true;
+                displayMinutes = true;
+                displaySeconds = true;
+                break;
+            case 'h':
+                displayHours = true;
+                break;
+        }
+
+        // Format based on selected format type
+        if (format === 'colon') {
+            return this.formatDurationColon(
+                hours, minutes, seconds, 
+                displayHours, displayMinutes, displaySeconds,
+                units, totalSeconds
+            );
+        } else { // format === 'labeled'
+            return this.formatDurationLabeled(
+                hours, minutes, decimalSeconds,
+                displayHours, displayMinutes, displaySeconds,
+                units, totalSeconds
+            );
+        }
+    }
+
+    private formatDurationColon(
+        hours: number, minutes: number, seconds: number,
+        displayHours: boolean, displayMinutes: boolean, displaySeconds: boolean,
+        units: DurationUnits, totalSeconds: number
+    ): string {
+        const parts: string[] = [];
+
+        if (units === 's') {
+            // Just seconds
+            return Math.floor(totalSeconds).toString();
+        } else if (units === 'm') {
+            // Just minutes (can be decimal)
+            return (totalSeconds / 60).toFixed(2).replace(/\.?0+$/, '');
+        } else if (units === 'h') {
+            // Just hours (can be decimal)
+            return (totalSeconds / 3600).toFixed(2).replace(/\.?0+$/, '');
+        }
+
+        // For compound units (ms, hm, hms) and auto
+        if (displayHours) {
+            parts.push(hours.toString());
+            // When showing hours in colon format, always show minutes (even if 0)
+            if (!displayMinutes && units === 'auto') {
+                displayMinutes = true;
+            }
+        }
+        
+        if (displayMinutes) {
+            if (displayHours) {
+                // Pad minutes with leading zero when hours are shown
+                parts.push(minutes.toString().padStart(2, '0'));
+            } else if (units === 'ms') {
+                // For ms format, show total minutes
+                const totalMinutes = Math.floor(totalSeconds / 60);
+                parts.push(totalMinutes.toString());
+            } else {
+                parts.push(minutes.toString());
+            }
+        }
+        
+        if (displaySeconds) {
+            // Always pad seconds with leading zero when not alone
+            if (displayHours || displayMinutes) {
+                parts.push(seconds.toString().padStart(2, '0'));
+            } else {
+                parts.push(seconds.toString());
+            }
+        }
+
+        return parts.join(':');
+    }
+
+    private formatDurationLabeled(
+        hours: number, minutes: number, seconds: number,
+        displayHours: boolean, displayMinutes: boolean, displaySeconds: boolean,
+        units: DurationUnits, totalSeconds: number
+    ): string {
+        const parts: string[] = [];
+
+        if (units === 's') {
+            // Just seconds
+            const secs = Math.floor(totalSeconds);
+            return `${secs} ${secs === 1 ? 'sec' : 'secs'}`;
+        } else if (units === 'm') {
+            // Just minutes (can be decimal)
+            const mins = totalSeconds / 60;
+            const rounded = Math.round(mins * 100) / 100;
+            return `${rounded} ${rounded === 1 ? 'min' : 'mins'}`;
+        } else if (units === 'h') {
+            // Just hours (can be decimal)
+            const hrs = totalSeconds / 3600;
+            const rounded = Math.round(hrs * 100) / 100;
+            return `${rounded} ${rounded === 1 ? 'hr' : 'hrs'}`;
+        }
+
+        // For compound units
+        if (displayHours && hours > 0) {
+            parts.push(`${hours} ${hours === 1 ? 'hr' : 'hrs'}`);
+        }
+        
+        if (displayMinutes) {
+            if (units === 'ms' && !displayHours) {
+                // For ms format without hours, show total minutes
+                const totalMinutes = Math.floor(totalSeconds / 60);
+                if (totalMinutes > 0) {
+                    parts.push(`${totalMinutes} ${totalMinutes === 1 ? 'min' : 'mins'}`);
+                }
+            } else if (minutes > 0 || (displayHours && hours > 0 && units === 'hms')) {
+                // Show minutes if non-zero or if we're showing hours in hms format
+                parts.push(`${minutes} ${minutes === 1 ? 'min' : 'mins'}`);
+            }
+        }
+        
+        if (displaySeconds) {
+            const secs = Math.floor(seconds);
+            // Always show seconds for 'hms' format (even if 0), or when seconds > 0
+            if (secs > 0 || (units === 'hms' && displaySeconds)) {
+                parts.push(`${secs} ${secs === 1 ? 'sec' : 'secs'}`);
+            }
+        }
+
+        return parts.join(' ') || '0 secs';
     }
 
     // Hydrate when you know the unit type

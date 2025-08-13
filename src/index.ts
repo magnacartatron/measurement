@@ -1,5 +1,9 @@
 // src/index.ts
-export { Measurement, SerializedMeasurement } from "./Measurement";
+export { Measurement, SerializedMeasurement, LocaleFormat, DurationFormat, DurationUnits } from "./Measurement";
+// Import duration extensions
+import "./MeasurementDuration";
+// Export duration types
+export { DurationParts, DurationMeasurement } from "./MeasurementDuration";
 export { Unit } from "./units/Unit";
 export { UnitAcceleration } from "./units/UnitAcceleration";
 export { UnitAngle } from "./units/UnitAngle";

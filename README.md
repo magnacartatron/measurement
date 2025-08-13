@@ -10,6 +10,8 @@ A robust and comprehensive TypeScript library for handling a wide array of measu
 - [Usage](#usage)
   - [Basic Conversion](#basic-conversion)
   - [Formatting with Decimal Places](#formatting-with-decimal-places)
+  - [International Number Formatting (Locale Support)](#international-number-formatting-locale-support)
+  - [Duration Formatting and Components](#duration-formatting-and-components)
   - [Adding and Subtracting Measurements](#adding-and-subtracting-measurements)
   - [Checking Proximity with `closeTo`](#checking-proximity-with-closeto)
   - [Database Serialization and Hydration](#database-serialization-and-hydration)
@@ -29,6 +31,7 @@ A robust and comprehensive TypeScript library for handling a wide array of measu
 - **Accurate Conversions:** Utilizes precise conversion factors to ensure minimal rounding errors.
 - **Intelligent Formatting:** Smart decimal place handling with customizable precision control.
 - **International Locale Support:** Format numbers with locale-specific thousand separators and decimal marks (US, EU, Swiss, Indian, Arabic, and more).
+- **Duration Formatting:** Special formatting for time durations with multiple display options (colon notation, labeled format) and type-safe component extraction.
 - **Scaling & Ratios:** Calculate ratios between measurements and scale values for nutrition calculations and recipe scaling.
 - **Database Integration:** Seamless serialization and hydration for database storage (MongoDB, Parse Server, etc.) with compact format option.
 - **Extensible Design:** Easily add new units and measurement types as needed.
@@ -167,6 +170,77 @@ console.log(weight.getShortLabel(2));                           // "1234567.89 g
 - `'CH'` - 1'234'567.89 (apostrophe thousands, period decimal - Swiss)
 - `'IN'` - 12,34,567.89 (Indian numbering system)
 - `'AR'` - ١٬٢٣٤٬٥٦٧٫٨٩ (Arabic-Indic numerals with Arabic separators)
+
+### Duration Formatting and Components
+
+The library provides special formatting and component extraction for duration measurements:
+
+#### Getting Duration Components
+
+Extract hours, minutes, and seconds from any duration measurement (type-safe, only available on `Measurement<UnitDuration>`):
+
+```typescript
+import { Measurement, UnitDuration } from 'measure-convert';
+
+// Get duration parts from any duration unit
+const duration = new Measurement(480, UnitDuration.minutes);
+const parts = duration.getDurationParts();
+console.log(parts); // { hours: 8, minutes: 0, seconds: 0 }
+
+const complex = new Measurement(3661, UnitDuration.seconds);
+const complexParts = complex.getDurationParts();
+console.log(complexParts); // { hours: 1, minutes: 1, seconds: 1 }
+
+// Type safety: getDurationParts() only exists on duration measurements
+const mass = new Measurement(100, UnitMass.grams);
+// mass.getDurationParts(); // ← TypeScript Error: Property doesn't exist
+```
+
+#### Formatting Durations
+
+Display durations in various formats (numeric, colon notation, or labeled):
+
+```typescript
+import { Measurement, UnitDuration } from 'measure-convert';
+
+const duration = new Measurement(7265, UnitDuration.seconds);
+
+// Numeric format (default)
+console.log(duration.getDurationLabel('numeric')); // "7265 sec"
+
+// Colon notation with different unit displays
+console.log(duration.getDurationLabel('colon', 'auto')); // "2:01:05"
+console.log(duration.getDurationLabel('colon', 'hms'));  // "2:01:05"
+console.log(duration.getDurationLabel('colon', 'hm'));   // "2:01"
+console.log(duration.getDurationLabel('colon', 'ms'));   // "121:05"
+console.log(duration.getDurationLabel('colon', 'm'));    // "121.08"
+console.log(duration.getDurationLabel('colon', 'h'));    // "2.02"
+
+// Labeled format
+console.log(duration.getDurationLabel('labeled', 'auto')); // "2 hrs 1 min 5 secs"
+console.log(duration.getDurationLabel('labeled', 'hms'));  // "2 hrs 1 min 5 secs"
+console.log(duration.getDurationLabel('labeled', 'hm'));   // "2 hrs 1 min"
+console.log(duration.getDurationLabel('labeled', 'm'));    // "121.08 mins"
+
+// Different input units work seamlessly
+const minutes = new Measurement(90, UnitDuration.minutes);
+console.log(minutes.getDurationLabel('colon', 'hm'));     // "1:30"
+console.log(minutes.getDurationLabel('labeled', 'auto')); // "1 hr 30 mins"
+```
+
+**Duration Format Options:**
+- `'numeric'` - Standard numeric display with unit (default)
+- `'colon'` - Time notation (1:30:45)
+- `'labeled'` - Descriptive format (1 hr 30 mins 45 secs)
+
+**Duration Unit Display Options:**
+- `'auto'` - Automatically choose best units based on magnitude
+- `'s'` - Seconds only
+- `'m'` - Minutes only (can be decimal)
+- `'h'` - Hours only (can be decimal)
+- `'ms'` - Minutes and seconds
+- `'hm'` - Hours and minutes
+- `'hms'` - Hours, minutes and seconds
 
 ### Adding and Subtracting Measurements
 
