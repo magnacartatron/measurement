@@ -252,12 +252,15 @@ export class Measurement<U extends Unit> {
         return this.getShortLabel();
     }
 
-    getShortLabel(decimalPlaces?: number, showApprox: boolean = false): string {
+    getShortLabel(decimalPlaces?: number, showApprox: boolean = false, simple: boolean = false): string {
         const formattedValue = this.formatValue(this.value, decimalPlaces, showApprox);
         
         // Check if the unit is 'degrees'
         if (this.unit === UnitAngle.degrees) {
             return `${formattedValue}${this.unit.symbol}`;  // No space for degrees
+        }
+         if(this.unit === UnitEnergy.kilocalories && simple) {
+            return `${formattedValue} Cal`;
         }
         return `${formattedValue} ${this.unit.symbol}`;  // Default formatting for others
     }
