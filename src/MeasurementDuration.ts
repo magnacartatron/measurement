@@ -21,20 +21,26 @@ declare module './Measurement' {
 }
 
 // Implementation of getDurationParts - only available for Measurement<UnitDuration>
-Measurement.prototype.getDurationParts = function(this: Measurement<UnitDuration>) {
-    // Convert to seconds for calculations
-    const totalSeconds = this.converted(UnitDuration.seconds).value;
-    
-    // Calculate hours, minutes, and seconds
-    const hours = Math.floor(totalSeconds / 3600);
-    const minutes = Math.floor((totalSeconds % 3600) / 60);
-    const seconds = totalSeconds % 60;
+// Use Object.defineProperty to make it non-enumerable so it doesn't get serialized
+Object.defineProperty(Measurement.prototype, 'getDurationParts', {
+    value: function(this: Measurement<UnitDuration>) {
+        // Convert to seconds for calculations
+        const totalSeconds = this.converted(UnitDuration.seconds).value;
+        
+        // Calculate hours, minutes, and seconds
+        const hours = Math.floor(totalSeconds / 3600);
+        const minutes = Math.floor((totalSeconds % 3600) / 60);
+        const seconds = totalSeconds % 60;
 
-    return {
-        hours,
-        minutes,
-        seconds
-    };
-} as any;
+        return {
+            hours,
+            minutes,
+            seconds
+        };
+    },
+    writable: true,
+    configurable: true,
+    enumerable: false // This prevents the method from being serialized
+});
 
 export {};
