@@ -28,6 +28,7 @@ A robust and comprehensive TypeScript library for handling a wide array of measu
 - **Wide Range of Units:** Supports over 20 different measurement types, including Temperature, Speed, Length, Mass, Volume, and more.
 - **Accurate Conversions:** Utilizes precise conversion factors to ensure minimal rounding errors.
 - **Intelligent Formatting:** Smart decimal place handling with customizable precision control.
+- **International Locale Support:** Format numbers with locale-specific thousand separators and decimal marks (US, EU, Swiss, Indian, Arabic, and more).
 - **Scaling & Ratios:** Calculate ratios between measurements and scale values for nutrition calculations and recipe scaling.
 - **Database Integration:** Seamless serialization and hydration for database storage (MongoDB, Parse Server, etc.) with compact format option.
 - **Extensible Design:** Easily add new units and measurement types as needed.
@@ -119,6 +120,53 @@ console.log(smallWeight.getShortLabel(0)); // "0.5 g" (not "0 g")
 const tinyWeight = new Measurement(0.09, UnitMass.grams);
 console.log(tinyWeight.getShortLabel(0, true)); // "~0 g"
 ```
+
+### International Number Formatting (Locale Support)
+
+Format measurements with locale-specific thousand separators and decimal marks:
+
+```typescript
+import { Measurement, UnitMass, UnitEnergy } from 'measure-convert';
+
+const weight = new Measurement(1234567.89, UnitMass.grams);
+const energy = new Measurement(1234.56, UnitEnergy.kilocalories);
+
+// US/UK Format: comma for thousands, period for decimals
+console.log(weight.getShortLabel(2, false, false, 'US'));      // "1,234,567.89 g"
+console.log(energy.getShortLabel(2, false, false, 'UK'));      // "1,234.56 kCal"
+
+// European Format (modern): space for thousands, comma for decimals  
+console.log(weight.getShortLabel(2, false, false, 'EU_SPACE')); // "1 234 567,89 g"
+
+// European Format (older): period for thousands, comma for decimals
+console.log(weight.getShortLabel(2, false, false, 'EU'));       // "1.234.567,89 g"
+
+// Swiss Format: apostrophe for thousands, period for decimals
+console.log(weight.getShortLabel(2, false, false, 'CH'));       // "1'234'567.89 g"
+
+// Scientific (SI): thin space for thousands, period for decimals
+console.log(weight.getShortLabel(2, false, false, 'SI'));       // "1 234 567.89 g"
+
+// Indian Numbering: groups of 2 after first 3 digits
+const indianWeight = new Measurement(1234567.89, UnitMass.grams);
+console.log(indianWeight.getShortLabel(2, false, false, 'IN')); // "12,34,567.89 g"
+
+// Arabic: Arabic-Indic numerals with Arabic separators
+console.log(weight.getShortLabel(2, false, false, 'AR'));       // "١٬٢٣٤٬٥٦٧٫٨٩ g"
+
+// Default (no formatting): no thousand separators
+console.log(weight.getShortLabel(2));                           // "1234567.89 g"
+```
+
+**Available Locale Formats:**
+- `'NONE'` - No thousand separators (default for backward compatibility)
+- `'US'` / `'UK'` - 1,234,567.89 (comma thousands, period decimal)
+- `'EU'` - 1.234.567,89 (period thousands, comma decimal - older European style)
+- `'EU_SPACE'` - 1 234 567,89 (space thousands, comma decimal - modern EU standard)
+- `'SI'` - 1 234 567.89 (thin space thousands, period decimal - scientific)
+- `'CH'` - 1'234'567.89 (apostrophe thousands, period decimal - Swiss)
+- `'IN'` - 12,34,567.89 (Indian numbering system)
+- `'AR'` - ١٬٢٣٤٬٥٦٧٫٨٩ (Arabic-Indic numerals with Arabic separators)
 
 ### Adding and Subtracting Measurements
 
@@ -234,20 +282,20 @@ constructor(value: number, unit: Unit)
   converted<V extends Unit>(targetUnit: V): Measurement<V>
   ```
 
-- **`getShortLabel(decimalPlaces?: number, showApprox?: boolean): string`**
+- **`getShortLabel(decimalPlaces?: number, showApprox?: boolean, simple?: boolean, locale?: LocaleFormat): string`**
   
-  Returns a formatted string with the unit symbol, with optional decimal place control.
+  Returns a formatted string with the unit symbol, with optional decimal place control and locale-specific formatting.
 
   ```typescript
-  getShortLabel(decimalPlaces?: number, showApprox?: boolean): string
+  getShortLabel(decimalPlaces?: number, showApprox?: boolean, simple?: boolean, locale?: LocaleFormat): string
   ```
 
-- **`getLongLabel(decimalPlaces?: number, showApprox?: boolean): string`**
+- **`getLongLabel(decimalPlaces?: number, showApprox?: boolean, locale?: LocaleFormat): string`**
   
-  Returns a formatted string with the full unit name, with optional decimal place control.
+  Returns a formatted string with the full unit name, with optional decimal place control and locale-specific formatting.
 
   ```typescript
-  getLongLabel(decimalPlaces?: number, showApprox?: boolean): string
+  getLongLabel(decimalPlaces?: number, showApprox?: boolean, locale?: LocaleFormat): string
   ```
 
 - **`add(other: Measurement<U>): Measurement<U>`**

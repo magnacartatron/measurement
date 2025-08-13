@@ -26,6 +26,18 @@ import { UnitBiologicalActivity } from "./units/UnitBiologicalActivity";
 import { CompactMeasurement, CompactMeasurementBase, UnitType } from "./types/DatabaseTypes";
 import { getUnitByTypeAndSymbol, getUnitType } from "./UnitRegistry";
 
+// Define locale formatting options
+export type LocaleFormat = 
+    | 'NONE'      // 1234567.89 (no thousand separators - default for backward compatibility)
+    | 'US'        // 1,234,567.89 (comma thousands, period decimal)
+    | 'UK'        // 1,234,567.89 (same as US)
+    | 'EU'        // 1.234.567,89 (period thousands, comma decimal - older style)
+    | 'EU_SPACE'  // 1 234 567,89 (space thousands, comma decimal - modern EU standard)
+    | 'SI'        // 1 234 567.89 (thin space thousands, period decimal - scientific)
+    | 'CH'        // 1'234'567.89 (apostrophe thousands, period decimal - Swiss)
+    | 'IN'        // 12,34,567.89 (Indian numbering system)
+    | 'AR';       // ١٬٢٣٤٬٥٦٧٫٨٩ (Arabic numerals with Arabic separators)
+
 // Static registry of all unit classes for detection
 const UNIT_CLASSES = [
     { name: 'UnitAcceleration', class: UnitAcceleration },
@@ -202,25 +214,25 @@ export class Measurement<U extends Unit> {
     }
 
     // Helper method to format value with intelligent decimal places
-    private formatValue(value: number, decimalPlaces?: number, showApprox: boolean = false): string {
+    private formatValue(value: number, decimalPlaces?: number, showApprox: boolean = false, locale: LocaleFormat = 'NONE'): string {
         if (decimalPlaces !== undefined) {
             // Use specified decimal places, but avoid showing 0 for significant values
             const rounded = Number(value.toFixed(decimalPlaces));
             if (rounded === 0 && value > 0) {
                 // If rounding to 0 but value is positive, show with more decimals or approx
                 if (showApprox) {
-                    return `~${rounded}`;
+                    return `~${this.applyLocaleFormatting(rounded, locale)}`;
                 }
                 // Find minimum decimal places needed to avoid 0
                 for (let i = decimalPlaces + 1; i <= 6; i++) {
                     const testRounded = Number(value.toFixed(i));
                     if (testRounded > 0) {
-                        return testRounded.toString();
+                        return this.applyLocaleFormatting(testRounded, locale);
                     }
                 }
                 return showApprox ? `~0` : `<0.000001`;
             }
-            return rounded.toString();
+            return this.applyLocaleFormatting(rounded, locale);
         }
         
         // Intelligent default decimal places
@@ -244,7 +256,110 @@ export class Measurement<U extends Unit> {
             return showApprox ? `~0` : `<${Math.pow(10, -defaultDecimals)}`;
         }
         
-        return rounded.toString();
+        return this.applyLocaleFormatting(rounded, locale);
+    }
+
+    // Apply locale-specific formatting to numbers
+    private applyLocaleFormatting(value: number, locale: LocaleFormat = 'NONE'): string {
+        const str = value.toString();
+        const parts = str.split('.');
+        let integerPart = parts[0];
+        const decimalPart = parts[1];
+        
+        // Handle negative numbers
+        const isNegative = integerPart.startsWith('-');
+        if (isNegative) {
+            integerPart = integerPart.substring(1);
+        }
+        
+        let formattedInteger: string;
+        let decimalSeparator: string;
+        
+        switch (locale) {
+            case 'NONE':
+                // No formatting - return as is
+                formattedInteger = integerPart;
+                decimalSeparator = '.';
+                break;
+                
+            case 'US':
+            case 'UK':
+                // 1,234,567.89
+                formattedInteger = integerPart.replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+                decimalSeparator = '.';
+                break;
+                
+            case 'EU':
+                // 1.234.567,89 (older European style)
+                formattedInteger = integerPart.replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+                decimalSeparator = ',';
+                break;
+                
+            case 'EU_SPACE':
+                // 1 234 567,89 (modern European standard)
+                formattedInteger = integerPart.replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
+                decimalSeparator = ',';
+                break;
+                
+            case 'SI':
+                // 1 234 567.89 (scientific with thin space - using regular space here)
+                // In a real application, you'd use \u202F (narrow no-break space) or \u00A0 (non-breaking space)
+                formattedInteger = integerPart.replace(/\B(?=(\d{3})+(?!\d))/g, '\u202F');
+                decimalSeparator = '.';
+                break;
+                
+            case 'CH':
+                // 1'234'567.89 (Swiss)
+                formattedInteger = integerPart.replace(/\B(?=(\d{3})+(?!\d))/g, "'");
+                decimalSeparator = '.';
+                break;
+                
+            case 'IN':
+                // 12,34,567.89 (Indian numbering system)
+                // Special case: first group is 3 digits, then groups of 2
+                if (integerPart.length > 3) {
+                    const lastThree = integerPart.slice(-3);
+                    const remaining = integerPart.slice(0, -3);
+                    const formatted = remaining.replace(/\B(?=(\d{2})+(?!\d))/g, ',');
+                    formattedInteger = formatted + ',' + lastThree;
+                } else {
+                    formattedInteger = integerPart;
+                }
+                decimalSeparator = '.';
+                break;
+                
+            case 'AR':
+                // Arabic numerals with Arabic separators
+                // Convert to Arabic-Indic numerals and use Arabic separators
+                const arabicNumerals = ['٠', '١', '٢', '٣', '٤', '٥', '٦', '٧', '٨', '٩'];
+                const convertToArabic = (s: string) => s.replace(/\d/g, d => arabicNumerals[parseInt(d)]);
+                
+                formattedInteger = integerPart.replace(/\B(?=(\d{3})+(?!\d))/g, '٬');
+                formattedInteger = convertToArabic(formattedInteger);
+                decimalSeparator = '٫';
+                
+                // Convert decimal part to Arabic numerals if present
+                if (decimalPart !== undefined) {
+                    const arabicDecimal = convertToArabic(decimalPart);
+                    const arabicSign = isNegative ? '-' : '';
+                    return `${arabicSign}${formattedInteger}${decimalSeparator}${arabicDecimal}`;
+                }
+                break;
+                
+            default:
+                // Default to US format
+                formattedInteger = integerPart.replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+                decimalSeparator = '.';
+        }
+        
+        // Reconstruct with sign
+        let result = isNegative ? '-' + formattedInteger : formattedInteger;
+        
+        if (decimalPart !== undefined) {
+            return `${result}${decimalSeparator}${decimalPart}`;
+        }
+        
+        return result;
     }
 
     // Customized short label method for handling degrees specifically
@@ -252,8 +367,8 @@ export class Measurement<U extends Unit> {
         return this.getShortLabel();
     }
 
-    getShortLabel(decimalPlaces?: number, showApprox: boolean = false, simple: boolean = false): string {
-        const formattedValue = this.formatValue(this.value, decimalPlaces, showApprox);
+    getShortLabel(decimalPlaces?: number, showApprox: boolean = false, simple: boolean = false, locale: LocaleFormat = 'NONE'): string {
+        const formattedValue = this.formatValue(this.value, decimalPlaces, showApprox, locale);
         
         // Check if the unit is 'degrees'
         if (this.unit === UnitAngle.degrees) {
@@ -269,8 +384,8 @@ export class Measurement<U extends Unit> {
         return this.getLongLabel();
     }
 
-    getLongLabel(decimalPlaces?: number, showApprox: boolean = false): string {
-        const formattedValue = this.formatValue(this.value, decimalPlaces, showApprox);
+    getLongLabel(decimalPlaces?: number, showApprox: boolean = false, locale: LocaleFormat = 'NONE'): string {
+        const formattedValue = this.formatValue(this.value, decimalPlaces, showApprox, locale);
         return `${formattedValue} ${this.unit.name}`;
     }
 
