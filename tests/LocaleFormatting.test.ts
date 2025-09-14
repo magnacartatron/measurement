@@ -1,4 +1,4 @@
-import { Measurement, LocaleFormat } from '../src/Measurement';
+import { Measurement } from '../src/Measurement';
 import { UnitMass } from '../src/units/UnitMass';
 import { UnitEnergy } from '../src/units/UnitEnergy';
 import { UnitVolume } from '../src/units/UnitVolume';

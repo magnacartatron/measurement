@@ -1,7 +1,6 @@
 import { Measurement } from '../src/Measurement';
 import '../src/MeasurementDuration'; // Import the duration extensions
 import { UnitDuration } from '../src/units/UnitDuration';
-import { UnitMass } from '../src/units/UnitMass';
 
 describe('Duration Parts', () => {
     describe('getDurationParts()', () => {
@@ -77,14 +76,11 @@ describe('Duration Parts', () => {
 
         it('should demonstrate type safety - getDurationParts only on duration measurements', () => {
             const duration = new Measurement(100, UnitDuration.seconds);
-            const mass = new Measurement(100, UnitMass.grams);
-            
             // This works - getDurationParts exists on duration measurements
             expect(typeof duration.getDurationParts).toBe('function');
             
             // TypeScript prevents accessing getDurationParts on non-duration measurements
             // The following line would cause a TypeScript compile error:
-            // mass.getDurationParts(); // ← TypeScript Error: Property 'getDurationParts' does not exist
             
             // Test passes - type safety is working
             expect(true).toBe(true);

@@ -23,7 +23,7 @@ import { UnitPressure } from "./units/UnitPressure";
 import { UnitSpeed } from "./units/UnitSpeed";
 import { UnitVolume } from "./units/UnitVolume";
 import { UnitBiologicalActivity } from "./units/UnitBiologicalActivity";
-import { CompactMeasurement, CompactMeasurementBase, UnitType } from "./types/DatabaseTypes";
+import { CompactMeasurement, CompactMeasurementBase } from "./types/DatabaseTypes";
 import { getUnitByTypeAndSymbol, getUnitType } from "./UnitRegistry";
 
 // Define locale formatting options
@@ -344,7 +344,7 @@ export class Measurement<U extends Unit> {
                 decimalSeparator = '.';
                 break;
                 
-            case 'AR':
+            case 'AR': {
                 // Arabic numerals with Arabic separators
                 // Convert to Arabic-Indic numerals and use Arabic separators
                 const arabicNumerals = ['٠', '١', '٢', '٣', '٤', '٥', '٦', '٧', '٨', '٩'];
@@ -361,7 +361,7 @@ export class Measurement<U extends Unit> {
                     return `${arabicSign}${formattedInteger}${decimalSeparator}${arabicDecimal}`;
                 }
                 break;
-                
+            }
             default:
                 // Default to US format
                 formattedInteger = integerPart.replace(/\B(?=(\d{3})+(?!\d))/g, ',');
@@ -699,6 +699,52 @@ export class Measurement<U extends Unit> {
         }
         
         return new Measurement(data.value, unit);
+    }
+
+    // Convert mass to volume using density (g/mL)
+    static convertMassToVolume(
+        mass: Measurement<UnitMass>, 
+        densityGramsPerML: number, 
+        targetUnit?: UnitVolume
+    ): Measurement<UnitVolume> {
+        if (densityGramsPerML <= 0) {
+            throw new Error("Density must be a positive number");
+        }
+        
+        // Convert mass to grams first
+        const massInGrams = mass.converted(UnitMass.grams).value;
+        
+        // Calculate volume in mL using density = mass/volume => volume = mass/density
+        const volumeInML = massInGrams / densityGramsPerML;
+        
+        // Create measurement in milliliters first
+        const volumeMeasurement = new Measurement(volumeInML, UnitVolume.milliliters);
+        
+        // Convert to target unit if specified, otherwise return as milliliters
+        return targetUnit ? volumeMeasurement.converted(targetUnit) : volumeMeasurement;
+    }
+
+    // Convert volume to mass using density (g/mL)
+    static convertVolumeToMass(
+        volume: Measurement<UnitVolume>, 
+        densityGramsPerML: number,
+        targetUnit?: UnitMass
+    ): Measurement<UnitMass> {
+        if (densityGramsPerML <= 0) {
+            throw new Error("Density must be a positive number");
+        }
+        
+        // Convert volume to milliliters first
+        const volumeInML = volume.converted(UnitVolume.milliliters).value;
+        
+        // Calculate mass in grams using density = mass/volume => mass = density * volume
+        const massInGrams = densityGramsPerML * volumeInML;
+        
+        // Create measurement in grams first
+        const massMeasurement = new Measurement(massInGrams, UnitMass.grams);
+        
+        // Convert to target unit if specified, otherwise return as grams
+        return targetUnit ? massMeasurement.converted(targetUnit) : massMeasurement;
     }
 
 }

@@ -13,6 +13,7 @@ A robust and comprehensive TypeScript library for handling a wide array of measu
   - [International Number Formatting (Locale Support)](#international-number-formatting-locale-support)
   - [Duration Formatting and Components](#duration-formatting-and-components)
   - [Adding and Subtracting Measurements](#adding-and-subtracting-measurements)
+  - [Density-Based Conversions Between Mass and Volume](#density-based-conversions-between-mass-and-volume)
   - [Checking Proximity with `closeTo`](#checking-proximity-with-closeto)
   - [Database Serialization and Hydration](#database-serialization-and-hydration)
   - [Compact Database Format](#compact-database-format)
@@ -261,6 +262,48 @@ const milk = new Measurement(250, UnitVolume.milliliters);
 const totalVolume = water.add(milk.converted(UnitVolume.cups));
 console.log(totalVolume.getShortLabel(2)); // "2.04 cup"
 ```
+
+### Density-Based Conversions Between Mass and Volume
+
+Convert between mass and volume units using density (always in g/mL). This is particularly useful for cooking and recipe conversions.
+
+```typescript
+import { Measurement, UnitMass, UnitVolume } from 'measure-convert';
+
+// Convert mass to volume
+const flourMass = new Measurement(120, UnitMass.grams);
+const flourDensity = 0.5; // g/mL (all-purpose flour)
+const flourVolume = Measurement.convertMassToVolume(flourMass, flourDensity, UnitVolume.cups);
+console.log(flourVolume.getShortLabel(2)); // "1.00 cup"
+
+// Convert volume to mass
+const oilVolume = new Measurement(100, UnitVolume.milliliters);
+const oilDensity = 0.92; // g/mL (olive oil)
+const oilMass = Measurement.convertVolumeToMass(oilVolume, oilDensity, UnitMass.grams);
+console.log(oilMass.shortLabel); // "92 g"
+
+// Real-world example: Converting butter tablespoons to grams
+const butterVolume = new Measurement(2, UnitVolume.tablespoons);
+const butterDensity = 0.96; // g/mL
+const butterMass = Measurement.convertVolumeToMass(butterVolume, butterDensity);
+console.log(butterMass.getShortLabel(1)); // "28.4 g"
+
+// Convert with specific output units
+const sugarMass = new Measurement(1, UnitMass.pounds);
+const sugarDensity = 0.85; // g/mL (granulated sugar)
+const sugarVolume = Measurement.convertMassToVolume(sugarMass, sugarDensity, UnitVolume.cups);
+console.log(sugarVolume.getShortLabel(2)); // "2.22 cups"
+```
+
+**Common Densities (g/mL):**
+- Water: 1.0
+- All-purpose flour: 0.5
+- Granulated sugar: 0.85
+- Brown sugar: 0.72
+- Olive oil: 0.92
+- Butter: 0.96
+- Honey: 1.4
+- Milk: 1.03
 
 ### Checking Proximity with `closeTo`
 
