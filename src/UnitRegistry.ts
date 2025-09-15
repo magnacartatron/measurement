@@ -78,31 +78,57 @@ function initializeUnitSymbolCache() {
 }
 
 // Get unit instance by type and symbol
-export function getUnitByTypeAndSymbol(type: UnitType, symbol: string): Unit | null {
+export function getUnitByTypeAndSymbol(type: UnitType, symbol: string, useImperial: boolean = false): Unit | null {
+  // For volume units with imperial/US variants, handle them specially
+  if (type === 'volume' && useImperial !== undefined) {
+    const UnitClass = UNIT_TYPE_REGISTRY[type];
+    if (!UnitClass) return null;
+
+    const staticProps = Object.getOwnPropertyNames(UnitClass);
+
+    for (const propName of staticProps) {
+      const staticUnit = (UnitClass as any)[propName];
+
+      if (staticUnit && typeof staticUnit === 'object' &&
+          staticUnit instanceof Unit && staticUnit.symbol === symbol) {
+        // Check if this is an imperial unit or regular unit based on the property name
+        const isImperialUnit = propName.toLowerCase().includes('imperial');
+
+        // Return the unit if it matches the imperial preference
+        if (isImperialUnit === useImperial) {
+          return staticUnit;
+        }
+      }
+    }
+
+    // If no matching imperial/non-imperial unit found, fall through to regular logic
+  }
+
+  // Regular logic for non-volume units or when imperial preference doesn't matter
   initializeUnitSymbolCache();
-  
+
   const key = `${type}:${symbol}`;
   const cached = unitSymbolCache.get(key);
-  
+
   if (cached) {
     return cached.unit;
   }
-  
+
   // Fallback: search without cache (shouldn't happen if cache is initialized)
   const UnitClass = UNIT_TYPE_REGISTRY[type];
   if (!UnitClass) return null;
-  
+
   const staticProps = Object.getOwnPropertyNames(UnitClass);
-  
+
   for (const propName of staticProps) {
     const staticUnit = (UnitClass as any)[propName];
-    
-    if (staticUnit && typeof staticUnit === 'object' && 
+
+    if (staticUnit && typeof staticUnit === 'object' &&
         staticUnit instanceof Unit && staticUnit.symbol === symbol) {
       return staticUnit;
     }
   }
-  
+
   return null;
 }
 

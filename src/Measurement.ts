@@ -691,13 +691,13 @@ export class Measurement<U extends Unit> {
     }
 
     // Create from compact format
-    static fromCompact(data: CompactMeasurementBase | CompactMeasurement<any>): Measurement<Unit> {
-        const unit = getUnitByTypeAndSymbol(data.type, data.unit);
-        
+    static fromCompact(data: CompactMeasurementBase | CompactMeasurement<any>, useImperial: boolean = false): Measurement<Unit> {
+        const unit = getUnitByTypeAndSymbol(data.type, data.unit, useImperial);
+
         if (!unit) {
             throw new Error(`Unknown unit: type="${data.type}", symbol="${data.unit}"`);
         }
-        
+
         return new Measurement(data.value, unit);
     }
 

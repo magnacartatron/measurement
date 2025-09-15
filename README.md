@@ -340,15 +340,35 @@ UnitMass.pounds       // lb
 ```typescript
 import { UnitVolume } from 'measure-convert';
 
+// Metric
 UnitVolume.milliliters    // mL
 UnitVolume.liters         // L
-UnitVolume.teaspoons      // tsp
-UnitVolume.tablespoons    // tbsp
-UnitVolume.cups           // cup
-UnitVolume.fluidOunces    // fl oz
-UnitVolume.pints          // pt
-UnitVolume.quarts         // qt
-UnitVolume.gallons        // gal
+
+// US Customary (default when using fromCompact)
+UnitVolume.teaspoons      // tsp (US: 4.93 mL)
+UnitVolume.tablespoons    // tbsp (US: 14.79 mL)
+UnitVolume.fluidOunces    // fl oz (US: 29.57 mL)
+UnitVolume.cups           // cup (US: 240 mL)
+UnitVolume.pints          // pt (US: 473.18 mL)
+UnitVolume.quarts         // qt (US: 946.35 mL)
+UnitVolume.gallons        // gal (US: 3785.41 mL)
+
+// Imperial (UK)
+UnitVolume.imperialTeaspoons      // tsp (Imperial: 5.92 mL)
+UnitVolume.imperialTablespoons    // tbsp (Imperial: 17.76 mL)
+UnitVolume.imperialFluidOunces    // fl oz (Imperial: 28.41 mL)
+UnitVolume.imperialPints          // pt (Imperial: 568.26 mL)
+UnitVolume.imperialQuarts         // qt (Imperial: 1136.52 mL)
+UnitVolume.imperialGallons        // gal (Imperial: 4546.09 mL)
+```
+
+**Note on US vs Imperial Units:**
+When using `fromCompact()` with volume units that have both US and Imperial variants (tsp, tbsp, fl oz, pt, qt, gal), the library defaults to US Customary units. To use Imperial units, pass `true` as the second parameter:
+
+```typescript
+const volumeData = { type: 'volume', unit: 'tsp', value: 1 };
+const usTeaspoon = Measurement.fromCompact(volumeData);        // US: 4.93 mL
+const imperialTeaspoon = Measurement.fromCompact(volumeData, true); // Imperial: 5.92 mL
 ```
 
 ### Temperature (UnitTemperature)
@@ -495,12 +515,12 @@ constructor(value: number, unit: Unit)
   toCompact(): CompactMeasurementBase
   ```
 
-- **`Static fromCompact(data): Measurement<Unit>`**
-  
-  Creates a measurement from compact database format.
+- **`Static fromCompact(data, useImperial?): Measurement<Unit>`**
+
+  Creates a measurement from compact database format. For volume units, you can specify whether to use Imperial units instead of US Customary units (default is US).
 
   ```typescript
-  static fromCompact(data: CompactMeasurementBase | CompactMeasurement<any>): Measurement<Unit>
+  static fromCompact(data: CompactMeasurementBase | CompactMeasurement<any>, useImperial?: boolean): Measurement<Unit>
   ```
 
 ### Unit Classes
@@ -710,6 +730,11 @@ const restoredEnergy = Measurement.fromCompact(data.energy);
 
 console.log(restoredWeight.shortLabel); // "234 g"
 console.log(restoredEnergy.shortLabel); // "100 kCal"
+
+// For volume units, you can specify Imperial units
+const volumeData = { type: 'volume', unit: 'tsp', value: 1 };
+const usTeaspoon = Measurement.fromCompact(volumeData); // US teaspoon (4.93 mL)
+const imperialTeaspoon = Measurement.fromCompact(volumeData, true); // Imperial teaspoon (5.92 mL)
 ```
 
 **Benefits of Compact Format:**
