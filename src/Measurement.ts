@@ -56,12 +56,29 @@ export type DurationUnits =
 
 // Static registry of all unit classes for detection
 const UNIT_CLASSES = [
-    UnitAcceleration, UnitAngle, UnitArea, UnitConcentrationMass,
-    UnitDispersion, UnitDuration, UnitElectricCharge, UnitElectricCurrent,
-    UnitElectricPotentialDifference, UnitElectricResistance, UnitEnergy,
-    UnitFrequency, UnitFuelEfficiency, UnitIlluminance, UnitInformationStorage,
-    UnitLength, UnitMass, UnitPower, UnitPressure, UnitSpeed,
-    UnitTemperature, UnitVolume, UnitBiologicalActivity
+    { name: 'UnitAcceleration', class: UnitAcceleration },
+    { name: 'UnitAngle', class: UnitAngle },
+    { name: 'UnitArea', class: UnitArea },
+    { name: 'UnitConcentrationMass', class: UnitConcentrationMass },
+    { name: 'UnitDispersion', class: UnitDispersion },
+    { name: 'UnitDuration', class: UnitDuration },
+    { name: 'UnitElectricCharge', class: UnitElectricCharge },
+    { name: 'UnitElectricCurrent', class: UnitElectricCurrent },
+    { name: 'UnitElectricPotentialDifference', class: UnitElectricPotentialDifference },
+    { name: 'UnitElectricResistance', class: UnitElectricResistance },
+    { name: 'UnitEnergy', class: UnitEnergy },
+    { name: 'UnitFrequency', class: UnitFrequency },
+    { name: 'UnitFuelEfficiency', class: UnitFuelEfficiency },
+    { name: 'UnitIlluminance', class: UnitIlluminance },
+    { name: 'UnitInformationStorage', class: UnitInformationStorage },
+    { name: 'UnitLength', class: UnitLength },
+    { name: 'UnitMass', class: UnitMass },
+    { name: 'UnitPower', class: UnitPower },
+    { name: 'UnitPressure', class: UnitPressure },
+    { name: 'UnitSpeed', class: UnitSpeed },
+    { name: 'UnitTemperature', class: UnitTemperature },
+    { name: 'UnitVolume', class: UnitVolume },
+    { name: 'UnitBiologicalActivity', class: UnitBiologicalActivity },
 ];
 
 export interface SerializedMeasurement {
@@ -609,7 +626,7 @@ export class Measurement<U extends Unit> {
 
     // Auto-hydrate by detecting the unit type first
     static hydrateAuto(data: SerializedMeasurement): Measurement<any> {
-        for (const UnitClass of UNIT_CLASSES) {
+        for (const { class: UnitClass } of UNIT_CLASSES) {
             // Get all static properties that are unit instances
             const staticProps = Object.getOwnPropertyNames(UnitClass);
             
@@ -635,7 +652,7 @@ export class Measurement<U extends Unit> {
 
     // Detect what unit type a serialized measurement is (for advanced use cases)
     static detectUnitType(data: SerializedMeasurement): string | null {
-        for (const UnitClass of UNIT_CLASSES) {
+        for (const { name: className, class: UnitClass } of UNIT_CLASSES) {
             // Get all static properties that are unit instances
             const staticProps = Object.getOwnPropertyNames(UnitClass);
             
@@ -651,7 +668,7 @@ export class Measurement<U extends Unit> {
                 if (staticUnit.name === data.unit.name &&
                     staticUnit.symbol === data.unit.symbol &&
                     staticUnit.baseUnitConversionFactor === data.unit.baseUnitConversionFactor) {
-                    return UnitClass.name;
+                    return className;
                 }
             }
         }

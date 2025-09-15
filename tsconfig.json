@@ -11,7 +11,6 @@
     "declaration": true,                 // Generate '.d.ts' files
     "declarationMap": false,              // Generate source maps for declarations
     "sourceMap": false,                   // Generate source maps for JavaScript files
-    "removeComments": true,               // Remove comments from output
     "moduleResolution": "node",          // Resolve modules like Node.js
     "resolveJsonModule": true            // Include modules imported with '.json' extension
   },
