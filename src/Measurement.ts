@@ -107,17 +107,36 @@ export class Measurement<U extends Unit> {
         // Handle specialized conversions if necessary
         if (this.unit instanceof UnitFuelEfficiency && targetUnit instanceof UnitFuelEfficiency) {
             const convertedValue = (this.unit as UnitFuelEfficiency).convert(this.value, targetUnit as UnitFuelEfficiency);
-            return new Measurement<V>(convertedValue, targetUnit);
+            return new Measurement<V>(Measurement.withoutFloatNoise(convertedValue), targetUnit);
         }
 
         if (this.unit instanceof UnitTemperature && targetUnit instanceof UnitTemperature) {
             const convertedValue = (this.unit as UnitTemperature).convert(this.value, targetUnit as UnitTemperature);
-            return new Measurement<V>(convertedValue, targetUnit);
+            return new Measurement<V>(Measurement.withoutFloatNoise(convertedValue), targetUnit);
         }
 
         // Default linear conversion for all other units
         const conversionFactor = this.unit.baseUnitConversionFactor / targetUnit.baseUnitConversionFactor;
-        return new Measurement<V>(this.value * conversionFactor, targetUnit);
+        return new Measurement<V>(Measurement.withoutFloatNoise(this.value * conversionFactor), targetUnit);
+    }
+
+    /**
+     * Drops the noise floating point leaves in the last digit of a converted value, so that
+     * 0.27 g comes out as 270 mg and not 270.00000000000006.
+     *
+     * The value is moved to the nearest number of fifteen significant digits, but only when that
+     * number is within a few steps of the smallest difference a double can hold at that size:
+     * that close, the difference is rounding error from the arithmetic. Whole numbers are left
+     * alone, and so is anything further away, such as the exact sixteen-digit values the binary
+     * storage units produce.
+     */
+    private static withoutFloatNoise(value: number): number {
+        if (!Number.isFinite(value) || Number.isInteger(value)) {
+            return value;
+        }
+        const nearest = Number(value.toPrecision(15));
+        const smallestStep = Math.pow(2, Math.floor(Math.log2(Math.abs(value))) - 52);
+        return Math.abs(nearest - value) <= 4 * smallestStep ? nearest : value;
     }
 
     // Instance method for addition
