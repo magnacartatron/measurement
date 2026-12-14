@@ -77,7 +77,7 @@ describe('UnitSpeed', () => {
             expect(() => {
                 // Assuming UnitMass is incompatible with UnitSpeed
                 speed.converted(UnitLength.feet);
-            }).toThrowError();
+            }).toThrow();
         });
     });
 });

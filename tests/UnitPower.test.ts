@@ -69,7 +69,7 @@ describe('UnitPower', () => {
             expect(() => {
                 // Assuming UnitLength is incompatible with UnitPower
                 power.converted(UnitLength.feet);
-            }).toThrowError();
+            }).toThrow();
         });
     });
 

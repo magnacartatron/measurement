@@ -24,14 +24,14 @@
     "build/**/*"
   ],
   "devDependencies": {
-    "@types/jest": "^29.5.14",
+    "@types/jest": "^30.0.0",
     "@types/node": "^22.10.5",
     "@typescript-eslint/eslint-plugin": "^8.19.1",
     "@typescript-eslint/parser": "^8.19.1",
     "eslint": "^9.17.0",
-    "jest": "^29.7.0",
-    "rimraf": "^6.0.1",
-    "ts-jest": "^29.2.5",
+    "jest": "^30.5.2",
+    "rimraf": "^6.1.5",
+    "ts-jest": "^29.4.15",
     "ts-node": "^10.9.2",
     "typescript": "^5.7.2"
   },
@@ -79,5 +79,10 @@
   "bugs": {
     "url": "https://github.com/magnacartatron/measurement/issues"
   },
-  "homepage": "https://github.com/magnacartatron/measurement#readme"
+  "homepage": "https://github.com/magnacartatron/measurement#readme",
+  "overrides": {
+    "glob": "^15.0.3",
+    "minimatch@^9": "^11.0.13",
+    "minimatch@^10": "^11.0.13"
+  }
 }

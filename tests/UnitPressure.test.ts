@@ -65,7 +65,7 @@ describe('UnitPressure', () => {
             expect(() => {
                 // Assuming UnitLength is incompatible
                 pressure.converted(UnitLength.feet);
-            }).toThrowError();
+            }).toThrow();
         });
 
         it('should handle extremely high pressure values without overflow', () => {
