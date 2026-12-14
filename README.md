@@ -9,6 +9,7 @@ A robust and comprehensive TypeScript library for handling a wide array of measu
 - [Installation](#installation)
 - [Usage](#usage)
   - [Basic Conversion](#basic-conversion)
+  - [Exact Results from Conversions](#exact-results-from-conversions)
   - [Formatting with Decimal Places](#formatting-with-decimal-places)
   - [International Number Formatting (Locale Support)](#international-number-formatting-locale-support)
   - [Duration Formatting and Components](#duration-formatting-and-components)
@@ -29,7 +30,7 @@ A robust and comprehensive TypeScript library for handling a wide array of measu
 ## Features
 
 - **Wide Range of Units:** Supports over 20 different measurement types, including Temperature, Speed, Length, Mass, Volume, and more.
-- **Accurate Conversions:** Utilizes precise conversion factors to ensure minimal rounding errors.
+- **Accurate Conversions:** Utilizes precise conversion factors, and converted values come out clean: 0.27 g is 270 mg, never 270.00000000000006.
 - **Intelligent Formatting:** Smart decimal place handling with customizable precision control.
 - **International Locale Support:** Format numbers with locale-specific thousand separators and decimal marks (US, EU, Swiss, Indian, Arabic, and more).
 - **Duration Formatting:** Special formatting for time durations with multiple display options (colon notation, labeled format) and type-safe component extraction.
@@ -100,6 +101,22 @@ console.log(`${tempCelsius.value}°C is equal to ${tempFahrenheit.value}°F`);
 **Output:**
 
 ```100°C is equal to 212°F```
+
+### Exact Results from Conversions
+
+A conversion multiplies by a ratio of two factors, and floating point arithmetic leaves noise in the last digit of that product. Before version 1.2.4, `0.27 g` converted to `270.00000000000006 mg`. That is harmless when the value is only shown, but wrong when it is compared: "is this at or under 270 mg?" came back false.
+
+`converted()` now drops that noise, so a converted value can be compared directly.
+
+```typescript
+import { Measurement, UnitMass } from 'measure-convert';
+
+const sodium = new Measurement(0.27, UnitMass.grams).converted(UnitMass.milligrams);
+console.log(sodium.value);          // 270
+console.log(sodium.value <= 270);   // true
+```
+
+Only rounding error is removed. A result is moved to the nearest value of fifteen significant digits, and only when the two are within a few of the smallest steps a number of that size can hold. Whole numbers are never changed, and neither are exact values that need more digits, such as the 1,125,899,906,842,624 bits in a pebibit.
 
 ### Formatting with Decimal Places
 
@@ -413,7 +430,7 @@ constructor(value: number, unit: Unit)
 
 - **`converted(targetUnit: V): Measurement<V>`**
   
-  Converts the current measurement to the `targetUnit`.
+  Converts the current measurement to the `targetUnit`. The result carries no floating point noise in its last digit; see [Exact Results from Conversions](#exact-results-from-conversions).
 
   ```typescript
   converted<V extends Unit>(targetUnit: V): Measurement<V>
