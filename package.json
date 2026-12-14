@@ -1,6 +1,6 @@
 {
   "name": "measure-convert",
-  "version": "1.2.4",
+  "version": "1.2.5",
   "description": "JS/TS package for managing units of measurement. Convert, add, subtract, multiply, divide, and compare units of measurement.",
   "main": "build/index.js",
   "types": "build/index.d.ts",
